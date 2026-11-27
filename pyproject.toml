@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cieea"
+version = "0.1.0"
+description = "Career Intelligence & Engineering Evidence Agent"
+requires-python = ">=3.11"
+dependencies = [
+    "requests",
+    "beautifulsoup4",
+    "jinja2",
+    "pydantic>=2",
+    "pyyaml",
+]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[project.scripts]
+cieea = "cieea.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["cieea*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

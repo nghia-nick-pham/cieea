@@ -1,0 +1,17 @@
+llm:
+  mode: claude_code          # claude_code | manual (copy/paste into any chat app)
+  timeout_s: 300
+  max_prompt_chars: 60000    # hard stop against accidental token burns
+  manual_poll_s: 2           # manual mode: seconds between checks for answer_NNN.md
+  models:                    # Claude Code model aliases per task
+    extract: haiku
+    analyze: sonnet
+    write: sonnet
+github:
+  token_env: GITHUB_TOKEN
+web:
+  user_agent: "CIEEA/0.1 (personal job research; contact: you@example.com)"
+  delay_s: 1.0
+paths:
+  db: cieea.db
+  runs: runs
