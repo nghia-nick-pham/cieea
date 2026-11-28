@@ -15,3 +15,5 @@ web:
 paths:
   db: cieea.db
   runs: runs
+networking:
+  school: null               # your school, for alumni searches (e.g. "Boston University")

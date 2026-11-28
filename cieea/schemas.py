@@ -433,3 +433,31 @@ class Packet(BaseModel):
     files: list[str] = Field(default_factory=list)
     screening: list[ScreeningAnswer] = Field(default_factory=list)
     warnings: list[str] = Field(default_factory=list)
+
+
+# ---- networking (Phase 6) --------------------------------------------------
+
+
+class ContactTarget(BaseModel):
+    """A kind of person worth contacting, with a search link and a draft note (never sent)."""
+
+    category: str
+    who: str
+    why: str
+    find_url: str
+    alt_url: str | None = None
+    github_url: str | None = None
+    note_draft: str | None = None
+
+
+class ConnectionNotes(BaseModel):
+    """The LLM's reply: one connection note per target, same order."""
+
+    notes: list[str] = Field(default_factory=list)
+
+
+class ContactList(BaseModel):
+    """The 'contacts' artifact: ranked targets plus warnings."""
+
+    targets: list[ContactTarget] = Field(default_factory=list)
+    warnings: list[str] = Field(default_factory=list)

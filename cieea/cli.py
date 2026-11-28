@@ -14,7 +14,7 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
-from cieea import analysis, apply, db, documents, inputs
+from cieea import analysis, apply, db, documents, inputs, networking
 from cieea.config import Config, load_config
 from cieea.llm import LLM, SYSTEM, LLMError
 from cieea.research import pipeline
@@ -270,6 +270,49 @@ def cmd_followups(cfg: Config, args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_contacts(cfg: Config, args: argparse.Namespace) -> int:
+    conn = _open(cfg)
+    llm = None if args.no_llm else LLM(conn, cfg)
+    try:
+        path = networking.run_contacts(conn, cfg, llm, Fetcher(conn, cfg), args.slug)
+    except (KeyError, LLMError, PolicyError) as err:
+        print(f"error: {err}", file=sys.stderr)
+        return 1
+    print(path)
+    return 0
+
+
+def cmd_contacted(cfg: Config, args: argparse.Namespace) -> int:
+    conn = _open(cfg)
+    try:
+        c = networking.update_contact(conn, args.id, args.status)
+    except (KeyError, ValueError) as err:
+        print(f"error: {err}", file=sys.stderr)
+        return 1
+    print(f"contact {c.id}: {c.status}" + (f"; next action on {c.next_action_on}"
+                                           if c.next_action_on else ""))
+    return 0
+
+
+OUTREACH_COLUMNS = ("id", "slug", "category", "who", "status", "next_action_on")
+
+
+def cmd_outreach(cfg: Config, args: argparse.Namespace) -> int:
+    conn = _open(cfg)
+    due = networking.due_outreach(conn)
+    if not due:
+        print("no outreach due")
+        return 0
+    slugs = dict(conn.execute("SELECT id, slug FROM jobs").fetchall())
+    table = [(str(c.id), slugs.get(c.job_id, ""), c.category, c.who, c.status,
+              c.next_action_on or "") for c in due]
+    widths = [max(len(row[i]) for row in [OUTREACH_COLUMNS, *table])
+              for i in range(len(OUTREACH_COLUMNS))]
+    for row in [OUTREACH_COLUMNS, *table]:
+        print("  ".join(cell.ljust(w) for cell, w in zip(row, widths)).rstrip())
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="cieea", description=__doc__)
     parser.add_argument("--config", help="path to config.yaml (default: ./config.yaml or example)")
@@ -352,6 +395,19 @@ def build_parser() -> argparse.ArgumentParser:
 
     sub.add_parser("followups", help="applications due for a follow-up").set_defaults(
         func=cmd_followups)
+
+    con = sub.add_parser("contacts", help="ranked people to contact + draft notes; contacts.md")
+    con.add_argument("slug")
+    con.add_argument("--no-llm", action="store_true", help="links only, no notes (0 tokens)")
+    con.set_defaults(func=cmd_contacts)
+
+    ctd = sub.add_parser("contacted", help="update a contact's status (you send messages yourself)")
+    ctd.add_argument("id", type=int)
+    ctd.add_argument("--status", required=True, choices=networking.STATUSES)
+    ctd.set_defaults(func=cmd_contacted)
+
+    sub.add_parser("outreach", help="contacts whose next action is due").set_defaults(
+        func=cmd_outreach)
     return parser
 
 

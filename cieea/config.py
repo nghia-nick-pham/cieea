@@ -30,6 +30,11 @@ class WebConfig:
 
 
 @dataclass(frozen=True)
+class NetworkingConfig:
+    school: str | None = None
+
+
+@dataclass(frozen=True)
 class PathsConfig:
     db: Path
     runs: Path
@@ -42,6 +47,7 @@ class Config:
     web: WebConfig
     paths: PathsConfig
     root: Path
+    networking: NetworkingConfig = field(default_factory=NetworkingConfig)
 
 
 def load_dotenv(path: Path) -> None:
@@ -101,4 +107,5 @@ def load_config(path: str | Path | None = None, root: str | Path | None = None) 
             runs=root / paths.get("runs", "runs"),
         ),
         root=root,
+        networking=NetworkingConfig(**(data.get("networking") or {})),
     )

@@ -111,3 +111,12 @@ YOUR PREVIOUS ANSWER:
 IT BROKE THESE RULES:
 {violations}
 Fix only these problems, keep everything else, and return the full JSON again."""
+
+NOTES = """Write LinkedIn connection notes for a candidate applying to {title}
+at {company}. One note per target, same order, each <= 280 characters, no
+emojis, no flattery, no "hope this finds you well". Mention the role, one
+specific shared point from the target's line, and a light ask (advice or a
+short chat). Do not ask for a referral. Do not invent facts about the target.
+CANDIDATE HIGHLIGHTS (true facts): {highlights}
+TARGETS (category | who | why): {targets}
+Return JSON {{"notes": ["..."]}}"""

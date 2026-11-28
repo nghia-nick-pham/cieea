@@ -70,7 +70,7 @@ links: {GitHub: "https://github.com/janedoe"}
 # ---- migration -------------------------------------------------------------
 
 def test_migration_3_applications(conn):
-    assert db.schema_version(conn) == 3
+    assert db.schema_version(conn) >= 3
     cols = {r[1] for r in conn.execute("PRAGMA table_info(applications)")}
     assert {"job_id", "channel", "applied_on", "status", "follow_up_on",
             "resume_version", "notes"} <= cols

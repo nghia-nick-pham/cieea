@@ -52,6 +52,14 @@ CREATE TABLE applications (
   applied_on TEXT, status TEXT DEFAULT 'applied',  -- applied|screen|interview|offer|rejected|withdrawn
   follow_up_on TEXT, resume_version INTEGER, notes TEXT);
 """,
+    # migration 4 (Phase 6)
+    """
+CREATE TABLE contacts (
+  id INTEGER PRIMARY KEY, job_id INTEGER REFERENCES jobs(id),
+  category TEXT, who TEXT, why TEXT, find_url TEXT, note_draft TEXT,
+  status TEXT DEFAULT 'to_contact',   -- to_contact|requested|connected|replied|referred
+  next_action_on TEXT, notes TEXT);
+""",
 ]
 
 
