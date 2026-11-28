@@ -1,0 +1,55 @@
+{
+  "/search/users?q=Acme%20Robotics%20type:org&per_page=5": {
+    "total_count": 2,
+    "items": [
+      {"login": "AcmeRobotics", "type": "Organization", "html_url": "https://github.com/AcmeRobotics"},
+      {"login": "acme-fan-club", "type": "Organization", "html_url": "https://github.com/acme-fan-club"}
+    ]
+  },
+  "/orgs/acmerobotics": {
+    "login": "acmerobotics", "type": "Organization", "name": "Acme Robotics",
+    "description": "Warehouse robots", "public_repos": 5,
+    "html_url": "https://github.com/acmerobotics"
+  },
+  "/users/acme-labs": {
+    "login": "acme-labs", "type": "User", "name": "Acme Labs", "bio": "Research experiments",
+    "public_repos": 1, "html_url": "https://github.com/acme-labs"
+  },
+  "/orgs/acme-fan-club": {
+    "login": "acme-fan-club", "type": "Organization", "name": null, "description": null,
+    "public_repos": 1, "html_url": "https://github.com/acme-fan-club"
+  },
+  "/orgs/acmerobotics/repos?type=public&sort=pushed&per_page=100&page=1": [
+    {"full_name": "acmerobotics/fleet-api", "name": "fleet-api",
+     "description": "Fleet management REST API", "topics": ["robotics", "fastapi", "postgresql"],
+     "language": "Python", "stargazers_count": 120, "pushed_at": "2026-11-20T10:00:00Z",
+     "archived": false, "fork": false, "default_branch": "main",
+     "html_url": "https://github.com/acmerobotics/fleet-api"},
+    {"full_name": "acmerobotics/dashboard", "name": "dashboard",
+     "description": "Operator dashboard in React", "topics": ["react", "dashboard"],
+     "language": "JavaScript", "stargazers_count": 45, "pushed_at": "2026-10-01T09:00:00Z",
+     "archived": false, "fork": false, "default_branch": "develop",
+     "html_url": "https://github.com/acmerobotics/dashboard"},
+    {"full_name": "acmerobotics/requests", "name": "requests",
+     "description": "Fork of requests", "topics": [], "language": "Python",
+     "stargazers_count": 3, "pushed_at": "2026-09-01T00:00:00Z",
+     "archived": false, "fork": true, "default_branch": "main",
+     "html_url": "https://github.com/acmerobotics/requests"},
+    {"full_name": "acmerobotics/legacy-sim", "name": "legacy-sim",
+     "description": "Old robot simulator", "topics": [], "language": "C++",
+     "stargazers_count": 10, "pushed_at": "2025-06-01T00:00:00Z",
+     "archived": true, "fork": false, "default_branch": "master",
+     "html_url": "https://github.com/acmerobotics/legacy-sim"},
+    {"full_name": "acmerobotics/old-tool", "name": "old-tool",
+     "description": "Unmaintained", "topics": [], "language": "Go",
+     "stargazers_count": 300, "pushed_at": "2023-01-01T00:00:00Z",
+     "archived": false, "fork": false, "default_branch": "main",
+     "html_url": "https://github.com/acmerobotics/old-tool"}
+  ],
+  "/users/acme-labs/repos?type=owner&sort=pushed&per_page=100&page=1": [
+    {"full_name": "acme-labs/notebook", "name": "notebook", "description": "Experiments",
+     "topics": [], "language": "Jupyter Notebook", "stargazers_count": 0,
+     "pushed_at": "2026-11-01T00:00:00Z", "archived": false, "fork": false,
+     "default_branch": "main", "html_url": "https://github.com/acme-labs/notebook"}
+  ]
+}
