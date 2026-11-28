@@ -44,6 +44,14 @@ CREATE TABLE repos (
   full_name TEXT PRIMARY KEY, company_id INTEGER REFERENCES companies(id),
   evidence TEXT, scanned_at TEXT);
 """,
+    # migration 3 (Phase 5)
+    """
+CREATE TABLE applications (
+  id INTEGER PRIMARY KEY, job_id INTEGER REFERENCES jobs(id),
+  channel TEXT CHECK (channel IN ('company_site','linkedin','indeed','referral','other')),
+  applied_on TEXT, status TEXT DEFAULT 'applied',  -- applied|screen|interview|offer|rejected|withdrawn
+  follow_up_on TEXT, resume_version INTEGER, notes TEXT);
+""",
 ]
 
 

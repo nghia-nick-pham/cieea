@@ -3,15 +3,18 @@
 from __future__ import annotations
 
 import argparse
+import csv
+import datetime as dt
 import logging
 import sqlite3
 import sys
+import webbrowser
 
 from pathlib import Path
 
 from pydantic import ValidationError
 
-from cieea import analysis, db, documents, inputs
+from cieea import analysis, apply, db, documents, inputs
 from cieea.config import Config, load_config
 from cieea.llm import LLM, SYSTEM, LLMError
 from cieea.research import pipeline
@@ -191,6 +194,82 @@ def cmd_docs(cfg: Config, args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_packet(cfg: Config, args: argparse.Namespace) -> int:
+    conn = _open(cfg)
+    questions = None
+    try:
+        if args.questions:
+            questions = Path(args.questions).read_text(encoding="utf-8").splitlines()
+        llm = LLM(conn, cfg) if questions else None
+        path = apply.build_packet(conn, cfg, args.slug, llm, questions)
+    except (KeyError, OSError, ValidationError, LLMError) as err:
+        print(f"error: {err}", file=sys.stderr)
+        return 1
+    print(path)
+    return 0
+
+
+def cmd_open(cfg: Config, args: argparse.Namespace) -> int:
+    conn = _open(cfg)
+    try:
+        url = inputs.get_job(conn, args.slug).url
+    except KeyError as err:
+        print(f"error: {err.args[0]}", file=sys.stderr)
+        return 1
+    if not url:
+        print(f"error: no posting URL stored for {args.slug}", file=sys.stderr)
+        return 1
+    webbrowser.open(url)
+    print(url)
+    return 0
+
+
+def cmd_applied(cfg: Config, args: argparse.Namespace) -> int:
+    conn = _open(cfg)
+    try:
+        app = apply.record_application(conn, args.slug, args.channel, args.date)
+    except (KeyError, ValueError) as err:
+        print(f"error: {err}", file=sys.stderr)
+        return 1
+    print(f"recorded {app.slug} via {app.channel} on {app.applied_on}; "
+          f"follow up on {app.follow_up_on}")
+    return 0
+
+
+TRACKER_COLUMNS = ("slug", "company", "title", "channel", "applied_on", "status",
+                   "follow_up_on", "resume_version")
+
+
+def _print_table(apps: list[apply.Application]) -> None:
+    table = [tuple("" if getattr(a, c) is None else str(getattr(a, c)) for c in TRACKER_COLUMNS)
+             for a in apps]
+    widths = [max(len(row[i]) for row in [TRACKER_COLUMNS, *table])
+              for i in range(len(TRACKER_COLUMNS))]
+    for row in [TRACKER_COLUMNS, *table]:
+        print("  ".join(cell.ljust(w) for cell, w in zip(row, widths)).rstrip())
+
+
+def cmd_tracker(cfg: Config, args: argparse.Namespace) -> int:
+    apps = apply.list_applications(_open(cfg), args.status)
+    if args.csv:
+        writer = csv.writer(sys.stdout, lineterminator="\n")
+        writer.writerow([*TRACKER_COLUMNS, "notes"])
+        for a in apps:
+            writer.writerow([getattr(a, c) for c in (*TRACKER_COLUMNS, "notes")])
+    else:
+        _print_table(apps)
+    return 0
+
+
+def cmd_followups(cfg: Config, args: argparse.Namespace) -> int:
+    apps = apply.due_followups(_open(cfg))
+    if not apps:
+        print("no follow-ups due")
+    else:
+        _print_table(apps)
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="cieea", description=__doc__)
     parser.add_argument("--config", help="path to config.yaml (default: ./config.yaml or example)")
@@ -250,6 +329,29 @@ def build_parser() -> argparse.ArgumentParser:
     docs.add_argument("--zip", action="store_true", help="write overleaf.zip")
     docs.add_argument("--contribution", help="URL of a real pull request you made (not fetched)")
     docs.set_defaults(func=cmd_docs)
+
+    pkt = sub.add_parser("packet", help="runs/<slug>/packet.md, renamed PDFs, keyword check")
+    pkt.add_argument("slug")
+    pkt.add_argument("--questions", help="text file, one screening question per line (1 call)")
+    pkt.set_defaults(func=cmd_packet)
+
+    opn = sub.add_parser("open", help="open the posting URL in your browser")
+    opn.add_argument("slug")
+    opn.set_defaults(func=cmd_open)
+
+    app = sub.add_parser("applied", help="record that you applied (by hand)")
+    app.add_argument("slug")
+    app.add_argument("--channel", required=True, choices=apply.CHANNELS)
+    app.add_argument("--date", type=dt.date.fromisoformat, help="YYYY-MM-DD (default: today)")
+    app.set_defaults(func=cmd_applied)
+
+    trk = sub.add_parser("tracker", help="list tracked applications")
+    trk.add_argument("--status", choices=apply.STATUSES)
+    trk.add_argument("--csv", action="store_true", help="write CSV to stdout")
+    trk.set_defaults(func=cmd_tracker)
+
+    sub.add_parser("followups", help="applications due for a follow-up").set_defaults(
+        func=cmd_followups)
     return parser
 
 

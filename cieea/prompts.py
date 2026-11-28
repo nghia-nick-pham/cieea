@@ -91,6 +91,18 @@ JOB: {job}
 RESEARCH (facts with URLs): {research}
 RESUME: {resume}"""
 
+SCREENING = """Draft answers to these job application screening questions.
+Rules:
+- Use ONLY facts from RESUME and PROFILE. Never invent employers, numbers,
+  tools, dates, salary, visa status or personal details.
+- If the material does not support an answer, say what the candidate should
+  fill in, in square brackets.
+- At most {max_words} words per answer, first person, plain and specific.
+- Return one answer per question, in the same order, copying each question.
+QUESTIONS: {questions}
+PROFILE: {profile}
+RESUME: {resume}"""
+
 REPAIR = """{prompt}
 
 YOUR PREVIOUS ANSWER:

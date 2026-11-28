@@ -386,3 +386,50 @@ class CoverLetter(BaseModel):
     def text(self) -> str:
         """Return the letter's prose (opening, body, closing) joined by blank lines."""
         return "\n\n".join(p for p in [self.opening, *self.body, self.closing] if p)
+
+
+# ---- application packet (Phase 5) ------------------------------------------
+
+
+class Profile(BaseModel):
+    """The user's standard answers (data/profile.yaml). None means 'answer it yourself'."""
+
+    work_authorization: str | None = None
+    needs_sponsorship: bool | None = None
+    earliest_start: str | None = None
+    relocation: str | None = None
+    salary_expectation: str | None = None
+    links: dict[str, str] = Field(default_factory=dict)
+
+    @field_validator("salary_expectation", "earliest_start", mode="before")
+    @classmethod
+    def _num_to_str(cls, value: object) -> object:
+        """YAML may load ``120000`` as an int; keep it as the user wrote it."""
+        return str(value) if isinstance(value, (int, float)) and not isinstance(value, bool) \
+            else value
+
+
+class ScreeningAnswer(BaseModel):
+    """One application screening question and its draft answer."""
+
+    question: str
+    answer: str
+
+
+class ScreeningAnswers(BaseModel):
+    """The LLM's reply for screening questions (same order as asked)."""
+
+    answers: list[ScreeningAnswer] = Field(default_factory=list)
+
+
+class Packet(BaseModel):
+    """The 'packet' artifact: what packet.md was rendered from."""
+
+    ats: str | None = None
+    channel: str
+    channel_reason: str
+    keywords_found: list[str] = Field(default_factory=list)
+    keywords_missing: list[str] = Field(default_factory=list)
+    files: list[str] = Field(default_factory=list)
+    screening: list[ScreeningAnswer] = Field(default_factory=list)
+    warnings: list[str] = Field(default_factory=list)

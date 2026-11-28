@@ -79,8 +79,8 @@ def site_routes() -> dict[str, FakeResponse]:
 # ---- migration -------------------------------------------------------------
 
 def test_migration_2_tables(conn):
-    assert db.schema_version(conn) == 2
-    assert db.migrate(conn) == 2
+    assert db.schema_version(conn) == len(db.MIGRATIONS)
+    assert db.migrate(conn) == len(db.MIGRATIONS)
     tables = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
     assert {"http_cache", "companies", "repos"} <= tables
 
