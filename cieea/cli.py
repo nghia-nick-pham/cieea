@@ -14,6 +14,8 @@ from pydantic import ValidationError
 from cieea import db, inputs
 from cieea.config import Config, load_config
 from cieea.llm import LLM, SYSTEM, LLMError
+from cieea.research import pipeline
+from cieea.research.http import Fetcher, PolicyError
 
 TASKS = ("extract", "analyze", "write")
 
@@ -120,6 +122,35 @@ def cmd_show_job(cfg: Config, args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_find_orgs(cfg: Config, args: argparse.Namespace) -> int:
+    conn = _open(cfg)
+    try:
+        found = pipeline.find_org_candidates(conn, Fetcher(conn, cfg), args.slug, args.site)
+    except (KeyError, PolicyError) as err:
+        print(f"error: {err.args[0]}", file=sys.stderr)
+        return 1
+    if not found:
+        print("no GitHub org candidates found")
+    for c in found:
+        repos = "?" if c.public_repos is None else str(c.public_repos)
+        print(f"{c.login}\t{c.source}\t{c.type or '?'}\trepos={repos}\t"
+              f"{c.description or ''}\t{c.html_url}")
+    print("confirm with: cieea research <slug> --site <url> --org <login> [--org ...]")
+    return 0
+
+
+def cmd_research(cfg: Config, args: argparse.Namespace) -> int:
+    conn = _open(cfg)
+    try:
+        pipeline.run_research(conn, LLM(conn, cfg), Fetcher(conn, cfg), args.slug, args.site,
+                              args.org, use_llm=not args.no_llm)
+    except (KeyError, LLMError, PolicyError) as err:
+        print(f"error: {err}", file=sys.stderr)
+        return 1
+    print(cfg.paths.runs / args.slug / "research.md")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="cieea", description=__doc__)
     parser.add_argument("--config", help="path to config.yaml (default: ./config.yaml or example)")
@@ -155,6 +186,18 @@ def build_parser() -> argparse.ArgumentParser:
     show = sub.add_parser("show-job", help="write runs/<slug>/job.md for review")
     show.add_argument("slug")
     show.set_defaults(func=cmd_show_job)
+
+    find = sub.add_parser("find-orgs", help="list GitHub org candidates for a job's company")
+    find.add_argument("slug")
+    find.add_argument("--site", required=True, help="company website URL")
+    find.set_defaults(func=cmd_find_orgs)
+
+    res = sub.add_parser("research", help="company profile, repo evidence, alignment")
+    res.add_argument("slug")
+    res.add_argument("--site", required=True, help="company website URL")
+    res.add_argument("--org", action="append", default=[], help="confirmed GitHub org (repeatable)")
+    res.add_argument("--no-llm", action="store_true", help="deterministic report only (0 tokens)")
+    res.set_defaults(func=cmd_research)
     return parser
 
 

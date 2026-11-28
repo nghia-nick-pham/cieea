@@ -232,3 +232,61 @@ class RepoEvidence(BaseModel):
     relevance_score: float = 0.0
     tree_truncated: bool = False
     scanned_at: str | None = None
+
+
+# ---- research synthesis (Phase 2c) -----------------------------------------
+
+
+class CompanyProfile(BaseModel):
+    """A company profile built only from crawled pages and pasted text."""
+
+    name: str
+    website: str | None = None
+    about: str | None = None
+    products: list[str] = Field(default_factory=list)
+    business_flows: list[str] = Field(default_factory=list)
+    tech_stack: list[str] = Field(default_factory=list)
+    engineering_signals: list[str] = Field(default_factory=list)
+    github_orgs: list[str] = Field(default_factory=list)
+    sources: list[str] = Field(default_factory=list)
+
+
+class JobAlignmentItem(BaseModel):
+    """One job responsibility/requirement matched to company and repo evidence."""
+
+    job_item: str
+    company_evidence: str = "no public evidence"
+    repo: str | None = None
+    evidence_url: str | None = None
+
+
+class ContributionIdea(BaseModel):
+    """A small, useful open-source contribution that exercises job skills."""
+
+    repo: str
+    idea: str
+    why_relevant: str
+    effort: Literal["S", "M", "L"] = "M"
+    url: str | None = None
+
+
+class AlignmentResult(BaseModel):
+    """Job alignment against company evidence plus up to 6 contribution ideas."""
+
+    job_alignment: list[JobAlignmentItem] = Field(default_factory=list)
+    contribution_ideas: list[ContributionIdea] = Field(default_factory=list)
+
+    @field_validator("contribution_ideas", mode="after")
+    @classmethod
+    def _at_most_six(cls, value: list[ContributionIdea]) -> list[ContributionIdea]:
+        """Keep the first 6 ideas; the prompt asks for at most 6."""
+        return value[:6]
+
+
+class ResearchReport(BaseModel):
+    """The 'research' artifact: profile, scanned repos and (optional) alignment."""
+
+    company: CompanyProfile
+    repos: list[RepoEvidence] = Field(default_factory=list)
+    alignment: AlignmentResult | None = None
+    tech_sources: dict[str, list[str]] = Field(default_factory=dict)

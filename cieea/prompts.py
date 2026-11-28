@@ -21,3 +21,25 @@ RESUME:
 <<<
 {tex}
 >>>"""
+
+COMPANY_PROFILE = """Build a company profile for {company} using ONLY the material
+below (website pages, careers/engineering pages, and text the user pasted from
+LinkedIn/Facebook). business_flows: core user journeys and how the company makes
+money, one line each. tech_stack: only technologies explicitly evidenced.
+engineering_signals: concrete claims (scale, architecture, practices) each
+ending with its source URL in brackets. sources: URLs used.
+MATERIAL:
+<<<
+{material}
+>>>"""
+
+ALIGN = """JOB: {job}
+COMPANY PROFILE: {company}
+GITHUB EVIDENCE (condensed): {repos}
+1. job_alignment: for each important responsibility/requirement, cite matching
+   company evidence and, if any, the repo + evidence_url where it is visible in
+   code, tests, CI or deployment files. Say "no public evidence" when none.
+2. contribution_ideas: up to 6 small, genuinely useful contributions that
+   exercise skills this job asks for. Prefer listed newcomer issues, missing
+   tests, CI or docs gaps visible in the evidence. Give url, effort S/M/L, and
+   why it is relevant. No trivial or spammy PRs."""
