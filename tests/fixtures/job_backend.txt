@@ -1,0 +1,25 @@
+Senior Backend Engineer
+Acme Robotics   ·   Boston, MA (Hybrid)
+
+Apply   Save
+Apply   Save
+
+About the role
+We are hiring a   Senior Backend Engineer to build the APIs behind our warehouse robots.
+
+
+
+Responsibilities
+- Design and run Python services on AWS
+- Own our Postgres DB schema and migrations
+
+Requirements
+- 5+ years of backend experience with Python
+- Strong SQL and PostgreSQL experience
+- Experience with Docker and CI/CD
+
+Nice to have
+- Preferred: Kubernetes in production
+- Bonus: Go
+
+Apply   Save

@@ -1,0 +1,31 @@
+% Resume template - preamble comment
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{hyperref}
+\newcommand{\entry}[4]{\textbf{#1} \hfill #2 \\ \textit{#3} \hfill #4}
+
+\begin{document}
+
+\begin{center}
+  {\LARGE Jane Doe} \\
+  jane@example.com $|$ +1 555 0100 $|$ Boston, MA % contact line
+\end{center}
+
+\section*{Experience}
+\entry{Software Engineer}{2022-06 -- present}{Acme Corp}{Remote}
+\begin{itemize}
+  \item Built a FastAPI service handling 2M requests/day with p95 latency under 120 ms.
+  \item Cut AWS costs by 30\% by moving batch jobs to spot instances. % TODO: verify number
+\end{itemize}
+
+\section*{Projects}
+\entry{Pipeline Kit}{2021-01 -- 2021-12}{Open source}{}
+\begin{itemize}
+  \item Wrote a Python ETL library with PostgreSQL and Docker support.
+\end{itemize}
+
+\section*{Education}
+\entry{B.Sc. Computer Science}{2016-09 -- 2020-06}{State University}{Boston, MA}
+
+\end{document}
+% trailing note after end

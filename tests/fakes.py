@@ -44,3 +44,24 @@ class FakeRunner:
         item = self.responses.pop(0) if len(self.responses) > 1 else self.responses[0]
         stdout = item if item.lstrip().startswith('{"type"') else claude_json(item)
         return subprocess.CompletedProcess(cmd, self.returncode, stdout, self.stderr)
+
+
+class FakeLLM:
+    """A real cieea.llm.LLM wired to a FakeRunner: canned replies, real cache and usage log.
+
+    ``responses`` are reply strings (JSON text for structured calls). ``calls``
+    lists the prompts actually sent to the (fake) model, i.e. cache misses.
+    """
+
+    def __init__(self, conn: Any, cfg: Any, responses: list[str], workdir: Any = None) -> None:
+        from cieea.llm import LLM
+
+        self.runner = FakeRunner(responses)
+        self.llm = LLM(conn, cfg, self.runner, workdir=workdir)
+
+    @property
+    def calls(self) -> list[str]:
+        return [c["input"] for c in self.runner.calls]
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self.llm, name)

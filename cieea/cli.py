@@ -1,4 +1,4 @@
-"""Command-line interface: cieea init-db | ask | usage."""
+"""Command-line interface for CIEEA (argparse subcommands)."""
 
 from __future__ import annotations
 
@@ -7,7 +7,11 @@ import logging
 import sqlite3
 import sys
 
-from cieea import db
+from pathlib import Path
+
+from pydantic import ValidationError
+
+from cieea import db, inputs
 from cieea.config import Config, load_config
 from cieea.llm import LLM, SYSTEM, LLMError
 
@@ -56,6 +60,66 @@ def cmd_usage(cfg: Config, args: argparse.Namespace) -> int:
     return 0
 
 
+def _master_path(cfg: Config, args: argparse.Namespace) -> Path:
+    return Path(args.out) if getattr(args, "out", None) else cfg.root / "data" / "master_resume.yaml"
+
+
+def _report(problems: list[str]) -> int:
+    for problem in problems:
+        print(f"problem: {problem}", file=sys.stderr)
+    return 1 if problems else 0
+
+
+def cmd_import_resume(cfg: Config, args: argparse.Namespace) -> int:
+    conn = _open(cfg)
+    out = _master_path(cfg, args)
+    try:
+        master = inputs.import_resume(LLM(conn, cfg), args.tex, out, force=args.force)
+    except (FileExistsError, ValueError, LLMError) as err:
+        print(f"error: {err}", file=sys.stderr)
+        return 1
+    print(f"wrote {out}; review and edit it by hand")
+    return _report(inputs.validate_master(master))
+
+
+def cmd_validate_resume(cfg: Config, args: argparse.Namespace) -> int:
+    path = Path(args.path) if args.path else cfg.root / "data" / "master_resume.yaml"
+    try:
+        master = inputs.load_master(path)
+    except (OSError, ValidationError) as err:
+        print(f"error: {err}", file=sys.stderr)
+        return 1
+    problems = inputs.validate_master(master)
+    if not problems:
+        print(f"{path}: OK ({len(master.all_bullets())} bullets)")
+    return _report(problems)
+
+
+def cmd_add_job(cfg: Config, args: argparse.Namespace) -> int:
+    conn = _open(cfg)
+    try:
+        slug = inputs.add_job(conn, LLM(conn, cfg), args.path, url=args.url)
+    except (OSError, ValueError, LLMError) as err:
+        print(f"error: {err}", file=sys.stderr)
+        return 1
+    print(slug)
+    return 0
+
+
+def cmd_show_job(cfg: Config, args: argparse.Namespace) -> int:
+    conn = _open(cfg)
+    try:
+        posting = inputs.get_job(conn, args.slug)
+    except KeyError as err:
+        print(f"error: {err.args[0]}", file=sys.stderr)
+        return 1
+    out = cfg.paths.runs / args.slug / "job.md"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(inputs.render_job_md(posting), encoding="utf-8")
+    print(out)
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="cieea", description=__doc__)
     parser.add_argument("--config", help="path to config.yaml (default: ./config.yaml or example)")
@@ -72,6 +136,25 @@ def build_parser() -> argparse.ArgumentParser:
 
     sub.add_parser("usage", help="show calls, cache hits and tokens").set_defaults(
         func=cmd_usage)
+
+    imp = sub.add_parser("import-resume", help="convert a .tex resume to master_resume.yaml")
+    imp.add_argument("tex")
+    imp.add_argument("--out", help="output YAML (default: data/master_resume.yaml)")
+    imp.add_argument("--force", action="store_true", help="overwrite an existing file")
+    imp.set_defaults(func=cmd_import_resume)
+
+    val = sub.add_parser("validate-resume", help="check ids, bullets and dates in the master YAML")
+    val.add_argument("path", nargs="?", help="YAML path (default: data/master_resume.yaml)")
+    val.set_defaults(func=cmd_validate_resume)
+
+    add = sub.add_parser("add-job", help="parse a pasted job posting text file")
+    add.add_argument("path")
+    add.add_argument("--url", help="posting URL (stored, not fetched)")
+    add.set_defaults(func=cmd_add_job)
+
+    show = sub.add_parser("show-job", help="write runs/<slug>/job.md for review")
+    show.add_argument("slug")
+    show.set_defaults(func=cmd_show_job)
     return parser
 
 
