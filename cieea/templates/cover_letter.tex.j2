@@ -1,0 +1,36 @@
+((= Simple letter for pdfLaTeX. Every ((( value ))) is LaTeX-escaped. =))
+\documentclass[11pt,letterpaper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{10pt}
+
+\begin{document}
+
+{\Large\bfseries ((( name )))}\\
+((* for c in contacts *))
+((* if c.url *))\href{((( c.url|safe_url )))}{((( c.text )))}((* else *))((( c.text )))((* endif *))((* if not loop.last *)) \textbar{} ((* endif *))
+((* endfor *))
+
+
+\today
+
+((( recipient )))((* if company *))\\
+((( company )))((* endif *))
+
+
+((( opening )))
+
+((* for p in body *))
+((( p )))
+
+((* endfor *))
+((( closing )))\\
+((( name )))
+
+\end{document}

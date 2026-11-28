@@ -65,3 +65,37 @@ GAP_ACTION_RULES = (
     "learn = foundational gap, claiming it now would be dishonest. "
     "Copy each requirement text verbatim; priority 1 = most urgent, 3 = least"
 )
+
+TAILOR = """Tailor this resume for {title} at {company} WITHOUT fabrication.
+Rules:
+- Only select, reorder, shorten and reword existing bullets. Every output
+  bullet carries the source_id of the master bullet it comes from and claims
+  nothing that bullet does not support: no new numbers, tools, scope or titles.
+- Use these job terms verbatim where the source bullet truly supports them:
+  {keywords}
+- Start with a strong verb; outcome + technology; max 220 characters.
+- 3-5 bullets for recent roles, fewer for older ones; drop irrelevant ones.
+- skills: only skills from the master resume, grouped, most relevant first.
+- summary: 2 sentences specific to this role, using only true facts.
+GAPS TO ADDRESS BY REWORDING: {reword_items}
+JOB (condensed): {job}
+MASTER BULLETS (id: text [skills]): {bullets}"""
+
+COVER = """Write a cover letter for {title} at {company}.
+250-350 words, 3-4 body paragraphs, plain and confident, no cliches.
+Paragraph 1: why this company, citing 1-2 concrete facts from RESEARCH; put
+each in facts_used with its source_url. Middle: map 2-3 real achievements from
+the RESUME to the top requirements. Mention a contribution only if one is
+listed here: {contribution}. Use only facts from RESUME and RESEARCH.
+JOB: {job}
+RESEARCH (facts with URLs): {research}
+RESUME: {resume}"""
+
+REPAIR = """{prompt}
+
+YOUR PREVIOUS ANSWER:
+{previous}
+
+IT BROKE THESE RULES:
+{violations}
+Fix only these problems, keep everything else, and return the full JSON again."""

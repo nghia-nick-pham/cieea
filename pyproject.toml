@@ -25,7 +25,7 @@ cieea = "cieea.cli:main"
 include = ["cieea*"]
 
 [tool.setuptools.package-data]
-cieea = ["data/*.yaml"]
+cieea = ["data/*.yaml", "templates/*.j2"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

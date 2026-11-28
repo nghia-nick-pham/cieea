@@ -338,3 +338,51 @@ class GapReport(BaseModel):
     keywords_to_surface: list[str] = Field(default_factory=list)
     bonus_terms: list[str] = Field(default_factory=list)
     missing_terms: list[str] = Field(default_factory=list)
+
+
+# ---- documents (Phase 4) ---------------------------------------------------
+
+
+class TailoredBullet(BaseModel):
+    """A reworded bullet; ``source_id`` names the master bullet that supports it."""
+
+    source_id: str
+    text: str
+
+
+class TailoredEntry(BaseModel):
+    """A selected experience/project entry (``source_id`` = master entry id)."""
+
+    source_id: str
+    bullets: list[TailoredBullet] = Field(default_factory=list)
+
+
+class TailoredResume(BaseModel):
+    """The 'resume' artifact: a job-specific selection and rewording of the master resume."""
+
+    summary: str = ""
+    skills: dict[str, list[str]] = Field(default_factory=dict)
+    experience: list[TailoredEntry] = Field(default_factory=list)
+    projects: list[TailoredEntry] = Field(default_factory=list)
+    include_education_ids: list[str] = Field(default_factory=list)
+
+
+class FactUsed(BaseModel):
+    """A company fact cited in the cover letter, with the URL it came from."""
+
+    claim: str
+    source_url: str
+
+
+class CoverLetter(BaseModel):
+    """The 'cover_letter' artifact."""
+
+    recipient: str = Field(default="Hiring Team", description="who the letter is addressed to")
+    opening: str = Field(default="", description="salutation line, e.g. 'Dear Hiring Team,'")
+    body: list[str] = Field(default_factory=list, description="3-4 body paragraphs")
+    closing: str = Field(default="", description="sign-off, e.g. 'Sincerely,'")
+    facts_used: list[FactUsed] = Field(default_factory=list)
+
+    def text(self) -> str:
+        """Return the letter's prose (opening, body, closing) joined by blank lines."""
+        return "\n\n".join(p for p in [self.opening, *self.body, self.closing] if p)

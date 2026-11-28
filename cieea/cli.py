@@ -11,7 +11,7 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
-from cieea import analysis, db, inputs
+from cieea import analysis, db, documents, inputs
 from cieea.config import Config, load_config
 from cieea.llm import LLM, SYSTEM, LLMError
 from cieea.research import pipeline
@@ -163,6 +163,34 @@ def cmd_gaps(cfg: Config, args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_docs(cfg: Config, args: argparse.Namespace) -> int:
+    if args.contribution and not documents.PR_URL.fullmatch(args.contribution):
+        print("error: --contribution must be a GitHub pull request URL "
+              "(https://github.com/<owner>/<repo>/pull/<n>)", file=sys.stderr)
+        return 1
+    conn = _open(cfg)
+    try:
+        result = documents.run_docs(conn, cfg, LLM(conn, cfg), args.slug,
+                                    contribution=args.contribution)
+    except (KeyError, OSError, ValidationError, LLMError) as err:
+        print(f"error: {err}", file=sys.stderr)
+        return 1
+    for path in result.files:
+        print(path)
+    if args.compile:
+        compiled = documents.compile_pdf(result.out_dir)
+        if compiled is None:
+            print("warning: latexmk not found; use --zip and Overleaf", file=sys.stderr)
+        else:
+            for name, pages in compiled.pages.items():
+                print(f"{result.out_dir / name} ({pages} page{'s' if pages != 1 else ''})")
+            for warning in compiled.warnings:
+                print(f"warning: {warning}", file=sys.stderr)
+    if args.zip:
+        print(documents.make_overleaf_zip(result.out_dir))
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="cieea", description=__doc__)
     parser.add_argument("--config", help="path to config.yaml (default: ./config.yaml or example)")
@@ -215,6 +243,13 @@ def build_parser() -> argparse.ArgumentParser:
     gaps.add_argument("slug")
     gaps.add_argument("--no-llm", action="store_true", help="deterministic statuses only (0 tokens)")
     gaps.set_defaults(func=cmd_gaps)
+
+    docs = sub.add_parser("docs", help="tailored resume.tex, cover_letter.tex and changes.md")
+    docs.add_argument("slug")
+    docs.add_argument("--compile", action="store_true", help="build PDFs with latexmk if present")
+    docs.add_argument("--zip", action="store_true", help="write overleaf.zip")
+    docs.add_argument("--contribution", help="URL of a real pull request you made (not fetched)")
+    docs.set_defaults(func=cmd_docs)
     return parser
 
 
