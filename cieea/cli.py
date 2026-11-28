@@ -11,7 +11,7 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
-from cieea import db, inputs
+from cieea import analysis, db, inputs
 from cieea.config import Config, load_config
 from cieea.llm import LLM, SYSTEM, LLMError
 from cieea.research import pipeline
@@ -151,6 +151,18 @@ def cmd_research(cfg: Config, args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_gaps(cfg: Config, args: argparse.Namespace) -> int:
+    conn = _open(cfg)
+    llm = None if args.no_llm else LLM(conn, cfg)
+    try:
+        analysis.run_gaps(conn, cfg, llm, args.slug, use_llm=not args.no_llm)
+    except (KeyError, OSError, ValidationError, LLMError) as err:
+        print(f"error: {err}", file=sys.stderr)
+        return 1
+    print(cfg.paths.runs / args.slug / "gaps.md")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="cieea", description=__doc__)
     parser.add_argument("--config", help="path to config.yaml (default: ./config.yaml or example)")
@@ -198,6 +210,11 @@ def build_parser() -> argparse.ArgumentParser:
     res.add_argument("--org", action="append", default=[], help="confirmed GitHub org (repeatable)")
     res.add_argument("--no-llm", action="store_true", help="deterministic report only (0 tokens)")
     res.set_defaults(func=cmd_research)
+
+    gaps = sub.add_parser("gaps", help="score the master resume against a job; gaps.md")
+    gaps.add_argument("slug")
+    gaps.add_argument("--no-llm", action="store_true", help="deterministic statuses only (0 tokens)")
+    gaps.set_defaults(func=cmd_gaps)
     return parser
 
 

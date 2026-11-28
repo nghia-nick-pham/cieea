@@ -1,0 +1,8 @@
+# Curated certifications the gap analysis may suggest (plus any the posting names).
+# Starter list from the guide: verify names and links before use; exams change.
+AWS: ["AWS Certified Developer - Associate", "AWS Certified Solutions Architect - Associate"]
+Azure: ["Microsoft Azure Developer Associate (AZ-204)", "Microsoft Azure Administrator (AZ-104)"]
+Google Cloud: ["Google Cloud Associate Cloud Engineer"]
+Kubernetes: ["Certified Kubernetes Application Developer (CKAD)", "Certified Kubernetes Administrator (CKA)"]
+Terraform: ["HashiCorp Certified: Terraform Associate"]
+Security: ["CompTIA Security+"]

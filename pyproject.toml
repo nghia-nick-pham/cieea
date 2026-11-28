@@ -24,5 +24,8 @@ cieea = "cieea.cli:main"
 [tool.setuptools.packages.find]
 include = ["cieea*"]
 
+[tool.setuptools.package-data]
+cieea = ["data/*.yaml"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]

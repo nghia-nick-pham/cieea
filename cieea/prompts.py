@@ -43,3 +43,25 @@ GITHUB EVIDENCE (condensed): {repos}
    exercise skills this job asks for. Prefer listed newcomer issues, missing
    tests, CI or docs gaps visible in the evidence. Give url, effort S/M/L, and
    why it is relevant. No trivial or spammy PRs."""
+
+GAPS = """Judge how well the candidate meets each job requirement.
+REQUIREMENTS with pre-status from keyword matching: {requirements}
+SUPPORTING BULLETS (id: text): {bullets}
+TERMS NOT FOUND IN RESUME: {missing}
+COMPANY / REPO SIGNALS: {signals}
+ALLOWED CERTIFICATIONS: {certs}
+For each requirement return a GapItem. You may upgrade or downgrade the
+pre-status only with a reason in detail. resume_evidence must use only the
+bullet ids given. Choose action per these rules: {action_rules}.
+suggested_certifications only from ALLOWED CERTIFICATIONS, each with why.
+keywords_to_surface: job terms the candidate truly has, to appear verbatim."""
+
+GAP_ACTION_RULES = (
+    "reword = the candidate has it but the resume under-sells it or uses other words; "
+    "add_project = no hands-on evidence and a small project would prove it; "
+    "contribute_oss = best proven in one of the company's public repos; "
+    "certification = the posting requires a cert, or a cloud/security/compliance area "
+    "where certs screen candidates; "
+    "learn = foundational gap, claiming it now would be dishonest. "
+    "Copy each requirement text verbatim; priority 1 = most urgent, 3 = least"
+)

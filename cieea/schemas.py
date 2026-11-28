@@ -290,3 +290,51 @@ class ResearchReport(BaseModel):
     repos: list[RepoEvidence] = Field(default_factory=list)
     alignment: AlignmentResult | None = None
     tech_sources: dict[str, list[str]] = Field(default_factory=dict)
+
+
+# ---- gap analysis (Phase 3) ------------------------------------------------
+
+GapStatus = Literal["strong", "partial", "missing"]
+GapAction = Literal["reword", "add_project", "contribute_oss", "certification", "learn"]
+Verdict = Literal["certify_or_upskill_first", "rewrite_plus_evidence", "rewrite_only"]
+
+
+class GapItem(BaseModel):
+    """How well the candidate meets one job requirement, and what to do about it."""
+
+    requirement: str
+    must_have: bool = True
+    kind: RequirementKind = "other"
+    status: GapStatus
+    resume_evidence: list[str] = Field(default_factory=list)
+    action: GapAction
+    detail: str = ""
+    priority: int = Field(default=2, ge=1, le=3)
+
+
+class CertSuggestion(BaseModel):
+    """A certification from the allowed list, with the reason it helps."""
+
+    name: str
+    why: str
+
+
+class GapJudgment(BaseModel):
+    """The LLM's reply for gap analysis (score and verdict are computed in Python)."""
+
+    items: list[GapItem] = Field(default_factory=list)
+    suggested_certifications: list[CertSuggestion] = Field(default_factory=list)
+    keywords_to_surface: list[str] = Field(default_factory=list)
+
+
+class GapReport(BaseModel):
+    """The 'gaps' artifact: deterministic score, judged items and rule-based verdict."""
+
+    match_score: int
+    items: list[GapItem] = Field(default_factory=list)
+    verdict: Verdict
+    verdict_reason: str
+    suggested_certifications: list[CertSuggestion] = Field(default_factory=list)
+    keywords_to_surface: list[str] = Field(default_factory=list)
+    bonus_terms: list[str] = Field(default_factory=list)
+    missing_terms: list[str] = Field(default_factory=list)
