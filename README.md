@@ -20,12 +20,12 @@ Steps run in order, but each one reads its inputs from SQLite, so you can re-run
 2. Sign in to Claude Code with your Pro account. In a terminal, `echo $ANTHROPIC_API_KEY` must print nothing; otherwise Claude Code bills that API key instead of your plan. Run `/status` inside Claude Code to confirm subscription login.
 3. Create a GitHub fine-grained personal access token with read-only access to public repositories. Put it in `.env` as `GITHUB_TOKEN=...` (60 requests/hour without it, 5,000 with it).
 4. Optional: a local TeX distribution (TeX Live or MiKTeX) if you want PDFs without Overleaf.
-5. Create the repo: `mkdir cieea && cd cieea && git init &&` `python -m venv .venv`, then activate the venv and open the folder in VS Code.
+5. Create the repo: `mkdir cieea && cd cieea && git init &&` `python -m venv .venv`, then activate the venv `.venv\Scripts\activate` in (DOS-CMD) and open the folder in VS Code.
 
 ### Workflow for each phase
 
 1. Start a fresh Claude Code conversation (`/clear`) so old context does not eat tokens.
-2. Switch to Plan mode (Shift+Tab in the terminal, or the mode picker in the VS Code panel) and paste the phase prompt.
+2. **Switch to Plan mode** (Shift+Tab in the terminal, or the mode picker in the VS Code panel) and paste the phase prompt.
 3. Read the plan. Correct it if it drifts outside the phase, then let it implement.
 4. Run the acceptance checks yourself, including `pytest -q`.
 5. Commit and tag: `git commit -am "phase N" && git tag phase-N`.

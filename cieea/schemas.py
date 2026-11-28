@@ -97,3 +97,16 @@ class MasterResume(BaseModel):
         skills = {s for group in self.skills.values() for s in group}
         skills.update(s for b in self.all_bullets().values() for s in b.skills)
         return {s.strip().lower() for s in skills if s.strip()}
+
+
+# ---- company research ------------------------------------------------------
+
+
+class Page(BaseModel):
+    """One crawled company web page with cleaned text and detected evidence."""
+
+    url: str
+    title: str | None = None
+    text: str = ""
+    techs: list[str] = Field(default_factory=list)
+    github_links: list[str] = Field(default_factory=list)

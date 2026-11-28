@@ -32,6 +32,18 @@ CREATE TABLE usage (
   task TEXT, model TEXT, cache_hit INTEGER,
   input_tokens INTEGER, output_tokens INTEGER, duration_ms INTEGER, prompt_chars INTEGER);
 """,
+    # migration 2 (Phase 2)
+    """
+CREATE TABLE http_cache (
+  url TEXT PRIMARY KEY, status INTEGER, etag TEXT, last_modified TEXT,
+  headers TEXT, body TEXT, fetched_at TEXT);
+CREATE TABLE companies (
+  id INTEGER PRIMARY KEY, name TEXT UNIQUE, website TEXT,
+  github_orgs TEXT, profile TEXT, updated_at TEXT);
+CREATE TABLE repos (
+  full_name TEXT PRIMARY KEY, company_id INTEGER REFERENCES companies(id),
+  evidence TEXT, scanned_at TEXT);
+""",
 ]
 
 

@@ -69,8 +69,8 @@ def test_dotenv_parsing_does_not_override_env(tmp_path, monkeypatch):
 # ---- db --------------------------------------------------------------------
 
 def test_migrations_idempotent(cfg, conn):
-    assert db.migrate(conn) == 1
-    assert db.migrate(conn) == 1
+    assert db.migrate(conn) == len(db.MIGRATIONS)
+    assert db.migrate(conn) == len(db.MIGRATIONS)
     tables = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
     assert {"jobs", "artifacts", "llm_cache", "usage"} <= tables
     assert cli.main(["--config", str(cfg.root / "config.example.yaml"), "init-db"]) == 0

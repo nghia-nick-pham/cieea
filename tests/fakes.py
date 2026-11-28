@@ -4,7 +4,51 @@ from __future__ import annotations
 
 import json
 import subprocess
-from typing import Any
+from typing import Any, Callable
+
+# ---- HTTP ------------------------------------------------------------------
+
+
+class FakeResponse:
+    """Minimal stand-in for requests.Response."""
+
+    def __init__(self, status_code: int = 200, text: str = "",
+                 headers: dict[str, str] | None = None, url: str = "") -> None:
+        self.status_code = status_code
+        self.text = text
+        self.headers = dict(headers or {})
+        self.url = url
+
+    def json(self) -> Any:
+        return json.loads(self.text)
+
+
+Route = FakeResponse | Callable[[str, dict[str, str]], FakeResponse]
+
+
+class FakeSession:
+    """Stands in for requests.Session: routes URLs to canned responses, records calls.
+
+    Unrouted URLs return 404. ``calls`` holds (url, headers) for every request.
+    """
+
+    def __init__(self, routes: dict[str, Route] | None = None) -> None:
+        self.routes: dict[str, Route] = dict(routes or {})
+        self.headers: dict[str, str] = {}
+        self.calls: list[tuple[str, dict[str, str]]] = []
+
+    def get(self, url: str, headers: dict[str, str] | None = None, **kwargs: Any) -> FakeResponse:
+        sent = {**self.headers, **(headers or {})}
+        self.calls.append((url, sent))
+        route = self.routes.get(url)
+        if route is None:
+            return FakeResponse(404, "not found", url=url)
+        resp = route(url, sent) if callable(route) else route
+        resp.url = resp.url or url
+        return resp
+
+    def urls(self) -> list[str]:
+        return [u for u, _ in self.calls]
 
 
 def claude_json(
